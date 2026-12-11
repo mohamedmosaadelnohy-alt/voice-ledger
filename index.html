@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#07090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>دفتر</title>
+<style>
+    :root {
+        --ink: #f2f5f7;
+        --muted: rgba(242, 245, 247, 0.56);
+        --faint: rgba(242, 245, 247, 0.34);
+        --glass: rgba(255, 255, 255, 0.055);
+        --glass-2: rgba(255, 255, 255, 0.085);
+        --line: rgba(255, 255, 255, 0.12);
+        --line-2: rgba(255, 255, 255, 0.2);
+        --accent: #5ee0c0;
+        --accent-soft: rgba(94, 224, 192, 0.16);
+        --danger: #ff7a7a;
+        --r-lg: 28px;
+        --r-md: 20px;
+        --r-sm: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+        background: #07090d;
+        color: var(--ink);
+        font-family: "SF Arabic", "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Roboto, Tahoma, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-font-smoothing: antialiased;
+    }
+    .bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+            radial-gradient(120% 75% at 50% -15%, rgba(94, 224, 192, 0.20), transparent 62%),
+            radial-gradient(90% 60% at 110% 105%, rgba(96, 140, 235, 0.16), transparent 60%),
+            radial-gradient(70% 50% at -10% 90%, rgba(180, 96, 235, 0.10), transparent 60%),
+            linear-gradient(180deg, #0b0f16 0%, #06080c 100%);
+    }
+    .app {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        max-width: 520px;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* ---------- glass ---------- */
+    .glass {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        backdrop-filter: blur(26px) saturate(160%);
+        -webkit-backdrop-filter: blur(26px) saturate(160%);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .glass-btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+        backdrop-filter: blur(18px) saturate(150%);
+        -webkit-backdrop-filter: blur(18px) saturate(150%);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        font-size: 15px;
+        min-height: 52px;
+        padding: 0 22px;
+        border-radius: 18px;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .glass-btn:active {
+        transform: translateY(1px) scale(0.985);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+    .glass-btn.small { min-height: 40px; padding: 0 16px; font-size: 14px; border-radius: 14px; }
+    .glass-btn.accent {
+        border-color: rgba(94, 224, 192, 0.45);
+        background: linear-gradient(180deg, rgba(94, 224, 192, 0.34), rgba(94, 224, 192, 0.14));
+        color: #04231d;
+        box-shadow: 0 12px 30px rgba(94, 224, 192, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .glass-btn.accent:active { box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35); }
+
+    /* ---------- top ---------- */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { font-size: 15px; letter-spacing: 0.02em; color: var(--muted); }
+    .brand b { color: var(--ink); font-weight: 700; }
+    .chips { display: flex; gap: 8px; }
+    .chip {
+        display: flex; align-items: baseline; gap: 6px;
+        padding: 7px 12px; border-radius: 999px;
+        background: var(--glass); border: 1px solid var(--line);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        font-size: 13px; color: var(--muted);
+    }
+    .chip b { color: var(--ink); font-size: 14px; font-weight: 700; }
+    .chip.is-mine b { color: var(--accent); }
+
+    /* ---------- stage ---------- */
+    .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+    .mic-wrap { position: relative; width: 200px; height: 200px; display: grid; place-items: center; }
+    .ring, .ring2 {
+        position: absolute; inset: 0; border-radius: 50%;
+        border: 1px solid rgba(94, 224, 192, 0.45);
+        opacity: 0; pointer-events: none;
+    }
+    .listening .ring { animation: pulse 1.8s ease-out infinite; }
+    .listening .ring2 { animation: pulse 1.8s ease-out 0.6s infinite; }
+    @keyframes pulse {
+        0% { transform: scale(0.82); opacity: 0.85; }
+        70% { transform: scale(1.22); opacity: 0; }
+        100% { opacity: 0; }
+    }
+    .mic {
+        position: relative;
+        width: 148px; height: 148px;
+        border-radius: 50%;
+        border: 1px solid var(--line-2);
+        background:
+            radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 55%),
+            rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -22px 40px rgba(0, 0, 0, 0.35);
+        display: grid; place-items: center;
+        cursor: pointer;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .mic:active { transform: scale(0.96); box-shadow: inset 0 4px 22px rgba(0, 0, 0, 0.6); }
+    .mic svg { width: 58px; height: 58px; stroke: #ffffff; stroke-width: 1.7; fill: none; stroke-linecap: round; }
+    .listening .mic { border-color: rgba(94, 224, 192, 0.6); box-shadow: 0 26px 70px rgba(94, 224, 192, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .listening .mic svg { stroke: var(--accent); }
+
+    .levels { position: absolute; bottom: -6px; display: flex; align-items: flex-end; gap: 5px; height: 26px; opacity: 0; transition: opacity 0.2s; }
+    .listening .levels { opacity: 1; }
+    .levels span {
+        width: 4px; height: 100%; border-radius: 999px;
+        background: linear-gradient(180deg, var(--accent), rgba(94, 224, 192, 0.35));
+        transform-origin: bottom; transform: scaleY(0.12);
+        transition: transform 0.08s linear;
+    }
+
+    .listening ~ .hint { display: none; }
+    .mic-wrap.blocked .mic { opacity: 0.32; }
+    .mic-wrap.blocked .ring, .mic-wrap.blocked .ring2 { display: none; }
+    .errcode {
+        margin: -18px 0 0;
+        font-size: 11.5px;
+        letter-spacing: 0.04em;
+        color: rgba(242, 245, 247, 0.34);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        direction: ltr;
+        text-align: center;
+    }
+    .rec-panel { width: 100%; padding: 14px; display: grid; gap: 10px; border-radius: var(--r-md); text-align: center; }
+    .rec-panel p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .rec-panel audio { width: 100%; }
+    .rec-panel a.glass-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    .hint { margin: 0; font-size: 14px; color: var(--faint); text-align: center; max-width: 260px; }
+    .status { margin: 0; font-size: 15px; color: var(--muted); text-align: center; min-height: 24px; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent); }
+
+    /* ---------- result card ---------- */
+    .result { width: 100%; padding: 18px; border-radius: var(--r-lg); display: grid; gap: 14px; }
+    .result-head { font-size: 13px; color: var(--faint); }
+    .sentences { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .sentence {
+        display: flex; align-items: center; gap: 10px;
+        width: 100%; text-align: start;
+        background: var(--glass-2); border: 1px solid var(--line);
+        border-radius: var(--r-sm); padding: 13px 14px;
+        color: var(--ink); font: inherit; font-size: 16.5px; line-height: 1.5;
+        cursor: pointer;
+    }
+    .sentence:active { background: rgba(255, 255, 255, 0.12); }
+    .sentence .who { color: var(--accent); font-weight: 700; }
+    .sentence .amt { font-weight: 700; }
+    .sentence .drop { margin-inline-start: auto; color: var(--faint); font-size: 18px; padding: 4px 6px; }
+    .actions { display: flex; gap: 10px; }
+    .actions .glass-btn { flex: 1; }
+
+    /* ---------- editor ---------- */
+    .editor { width: 100%; padding: 16px; border-radius: var(--r-lg); display: grid; gap: 12px; }
+    .kinds { display: flex; gap: 8px; }
+    .kinds button {
+        flex: 1; min-height: 46px; border-radius: 14px;
+        border: 1px solid var(--line); background: var(--glass);
+        color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .kinds button.on {
+        border-color: rgba(94, 224, 192, 0.5);
+        background: var(--accent-soft);
+        color: var(--ink);
+    }
+    .field { display: block; font-size: 12.5px; color: var(--faint); }
+    .field input {
+        display: block; width: 100%; margin-top: 6px; min-height: 50px;
+        padding: 0 14px; border-radius: 14px;
+        border: 1px solid var(--line); background: rgba(255, 255, 255, 0.07);
+        color: var(--ink); font: inherit; font-size: 17px;
+    }
+    .field input:focus { outline: none; border-color: rgba(94, 224, 192, 0.6); }
+
+    /* ---------- typed fallback ---------- */
+    .link-btn {
+        background: none; border: 0; color: var(--faint); font: inherit; font-size: 13.5px;
+        padding: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
+    }
+    .typebox { width: 100%; padding: 12px; display: flex; gap: 8px; border-radius: var(--r-md); }
+    .typebox input {
+        flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.07); color: var(--ink); font: inherit; font-size: 16px; padding: 0 14px;
+    }
+    .typebox input:focus { outline: none; border-color: rgba(94, 224, 192, 0.6); }
+
+    /* ---------- balances ---------- */
+    .balances { position: fixed; inset: 0; padding: max(18px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, rgba(7, 9, 13, 0.86), rgba(7, 9, 13, 0.96)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); overflow-y: auto; }
+    .balances[hidden] { display: none; }
+    .balances-head { display: flex; align-items: center; gap: 12px; }
+    .balances-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .total { padding: 16px; border-radius: var(--r-md); display: grid; gap: 4px; }
+    .total span { font-size: 13px; color: var(--faint); }
+    .total strong { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+    .total.mine strong { color: var(--accent); }
+    .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .person {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 14px 16px; border-radius: var(--r-md);
+        background: var(--glass); border: 1px solid var(--line);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .person .name { font-weight: 700; }
+    .person .dir { font-size: 12.5px; color: var(--faint); }
+    .person .val { font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .person .val.mine { color: var(--accent); }
+    .empty { color: var(--faint); font-size: 14px; text-align: center; padding: 24px 0; }
+
+    .open-in-chrome { width: 100%; padding: 18px; border-radius: var(--r-lg); display: grid; gap: 12px; text-align: center; }
+    .open-in-chrome p { margin: 0; font-size: 14px; color: var(--muted); }
+    .open-in-chrome code { display: block; font-size: 12px; color: var(--faint); word-break: break-all; direction: ltr; }
+
+    @media (max-width: 360px) {
+        .app { padding-inline: 14px; }
+        .mic { width: 128px; height: 128px; }
+        .mic svg { width: 50px; height: 50px; }
+        .mic-wrap { width: 176px; height: 176px; }
+        .total strong { font-size: 22px; }
+        .sentence { font-size: 15.5px; }
+    }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main class="app">
+    <div class="top">
+        <div class="brand">دفتر <b>الديون</b></div>
+        <div class="chips">
+            <button class="chip" id="chipOwed" type="button">عليك <b id="chipOwedVal">0</b></button>
+            <button class="chip is-mine" id="chipMine" type="button">ليك <b id="chipMineVal">0</b></button>
+        </div>
+    </div>
+
+    <section class="stage" id="home">
+        <div class="mic-wrap" id="micWrap">
+            <div class="ring"></div>
+            <div class="ring2"></div>
+            <button class="mic" id="mic" type="button" aria-label="اتكلم">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="2.5" width="6" height="11" rx="3"></rect>
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+                    <path d="M12 17.5V21"></path>
+                </svg>
+            </button>
+            <div class="levels" id="levels"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <p class="hint" id="hint">دوس واتكلم: «دفعت ٥٠ لأحمد»</p>
+        <p class="status" id="status" role="status"></p>
+        <p class="errcode" id="errCode" hidden></p>
+
+        <div class="result glass" id="result" hidden>
+            <div class="result-head" id="resultHead">فهمت</div>
+            <ul class="sentences" id="sentences"></ul>
+            <div class="actions">
+                <button class="glass-btn accent" id="save" type="button">احفظ</button>
+                <button class="glass-btn" id="cancel" type="button">الغِ</button>
+            </div>
+        </div>
+
+        <div class="editor glass" id="editor" hidden>
+            <div class="kinds" id="kinds">
+                <button type="button" data-kind="give">أديت له</button>
+                <button type="button" data-kind="take">خدت منه</button>
+                <button type="button" data-kind="expense">مصروف</button>
+            </div>
+            <label class="field">المبلغ بالجنيه<input id="amount" inputmode="decimal" dir="ltr" autocomplete="off"></label>
+            <label class="field" id="personField">اسم الشخص<input id="person" autocomplete="off"></label>
+            <div class="actions">
+                <button class="glass-btn accent" id="done" type="button">تم</button>
+            </div>
+        </div>
+
+        <div class="rec-panel glass" id="recPanel" hidden>
+            <p>التسجيل محفوظ عندك. اسمعه أو نزّله، واكتب اللي قلته تحت.</p>
+            <audio id="recAudio" controls preload="metadata"></audio>
+            <a class="glass-btn" id="recDownload" href="#">نزّل التسجيل</a>
+        </div>
+
+        <button class="link-btn" id="noteBtn" type="button" hidden>سجّل صوتك بدل ما تتكلم</button>
+        <button class="link-btn" id="typeToggle" type="button">اكتبها بدل ما تقولها</button>
+        <div class="typebox glass" id="typebox" hidden>
+            <input id="typed" placeholder="دفعت ٥٠ لأحمد" autocomplete="off">
+            <button class="glass-btn small" id="parse" type="button">افهم</button>
+        </div>
+
+        <div class="open-in-chrome glass" id="openInChrome" hidden>
+            <p>الصفحة دي مش بتسمح بالمايك. افتحها في كروم من اللينك ده:</p>
+            <code id="pageUrl"></code>
+            <button class="glass-btn accent" id="copyUrl" type="button">انسخ اللينك</button>
+        </div>
+    </section>
+
+    <section class="balances" id="balances" hidden>
+        <div class="balances-head">
+            <button class="glass-btn small" id="back" type="button">رجوع</button>
+            <h2>الحساب</h2>
+        </div>
+        <div class="totals">
+            <div class="total glass"><span>عليك</span><strong id="owed">0</strong></div>
+            <div class="total glass mine"><span>ليك</span><strong id="owedToMe">0</strong></div>
+        </div>
+        <ul class="people" id="people"></ul>
+    </section>
+</main>
+<script>var VL = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ../voice-ledger/src/ledger.ts
+  var ledger_exports = {};
+  __export(ledger_exports, {
+    EMPTY: () => EMPTY,
+    KIND_LABEL: () => KIND_LABEL,
+    appendEntry: () => appendEntry,
+    balanceOf: () => balanceOf,
+    dropEntry: () => dropEntry,
+    ensurePerson: () => ensurePerson,
+    formatAmount: () => formatAmount,
+    formatWhen: () => formatWhen,
+    insertEntryAt: () => insertEntryAt,
+    normalize: () => normalize,
+    parseSentence: () => parseSentence,
+    personIndex: () => personIndex,
+    readEntries: () => readEntries,
+    totals: () => totals
+  });
+  var EMPTY = { v: 1, p: [], e: [] };
+  var KIND_TO_CODE = { expense: 0, give: 1, take: 2 };
+  var CODE_TO_KIND = ["expense", "give", "take"];
+  var KIND_LABEL = {
+    expense: "\u0645\u0635\u0631\u0648\u0641",
+    give: "\u0623\u062F\u064A\u062A \u0644\u0647",
+    take: "\u062E\u062F\u062A \u0645\u0646\u0647"
+  };
+  function readEntries(s) {
+    const rows = Array.isArray(s == null ? void 0 : s.e) ? s.e : [];
+    return rows.map((row) => ({
+      ts: Number(row[0]) || 0,
+      kind: CODE_TO_KIND[Number(row[1])] || "expense",
+      amount: Number(row[2]) || 0,
+      person: Number.isFinite(Number(row[3])) ? Number(row[3]) : -1,
+      note: typeof row[4] === "string" ? row[4] : ""
+    }));
+  }
+  function rowOf(entry) {
+    return [entry.ts, KIND_TO_CODE[entry.kind], entry.amount, entry.person, entry.note];
+  }
+  function appendEntry(s, entry) {
+    return { v: 1, p: s.p.slice(), e: [...s.e, rowOf(entry)] };
+  }
+  function insertEntryAt(s, index, entry) {
+    const e = s.e.slice();
+    e.splice(Math.max(0, Math.min(index, e.length)), 0, rowOf(entry));
+    return { v: 1, p: s.p.slice(), e };
+  }
+  function dropEntry(s, index) {
+    const e = s.e.slice();
+    if (index >= 0 && index < e.length) e.splice(index, 1);
+    return { v: 1, p: s.p.slice(), e };
+  }
+  function balanceOf(entries, person) {
+    let net = 0;
+    for (const entry of entries) {
+      if (entry.person !== person) continue;
+      if (entry.kind === "take") net += entry.amount;
+      else if (entry.kind === "give") net -= entry.amount;
+    }
+    return net;
+  }
+  function totals(entries) {
+    let owed = 0;
+    let owedToMe = 0;
+    let spent = 0;
+    const byPerson = /* @__PURE__ */ new Map();
+    for (const entry of entries) {
+      if (entry.kind === "expense") {
+        spent += entry.amount;
+        continue;
+      }
+      if (entry.person < 0) continue;
+      const net = (byPerson.get(entry.person) || 0) + (entry.kind === "take" ? entry.amount : -entry.amount);
+      byPerson.set(entry.person, net);
+    }
+    for (const net of byPerson.values()) {
+      if (net > 0) owed += net;
+      else owedToMe -= net;
+    }
+    return { owed, owedToMe, spent, byPerson };
+  }
+  function personIndex(s, name) {
+    const wanted = normalize(name);
+    if (!wanted) return -1;
+    for (let i = 0; i < s.p.length; i += 1) {
+      if (normalize(s.p[i]) === wanted) return i;
+    }
+    return -1;
+  }
+  function ensurePerson(s, name) {
+    const found = personIndex(s, name);
+    if (found >= 0) return { stored: s, index: found };
+    const clean = name.trim();
+    return { stored: { v: 1, p: [...s.p, clean], e: s.e.slice() }, index: s.p.length };
+  }
+  function formatAmount(value) {
+    const rounded = Math.round(value * 100) / 100;
+    const text = Number.isInteger(rounded) ? rounded.toLocaleString("en-US") : rounded.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `${text} \u062C\u0646\u064A\u0647`;
+  }
+  var MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  function formatWhen(ts) {
+    const date = new Date(ts);
+    if (Number.isNaN(date.getTime())) return "";
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const suffix = hours < 12 ? "\u0635" : "\u0645";
+    const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+    const mm = minutes < 10 ? `0${minutes}` : String(minutes);
+    return `${date.getDate()} ${MONTHS[date.getMonth()]}\u060C ${hour12}:${mm} ${suffix}`;
+  }
+  var DIGIT_MAP = {
+    "\u0660": "0",
+    "\u0661": "1",
+    "\u0662": "2",
+    "\u0663": "3",
+    "\u0664": "4",
+    "\u0665": "5",
+    "\u0666": "6",
+    "\u0667": "7",
+    "\u0668": "8",
+    "\u0669": "9",
+    "\u06F0": "0",
+    "\u06F1": "1",
+    "\u06F2": "2",
+    "\u06F3": "3",
+    "\u06F4": "4",
+    "\u06F5": "5",
+    "\u06F6": "6",
+    "\u06F7": "7",
+    "\u06F8": "8",
+    "\u06F9": "9"
+  };
+  function normalize(input) {
+    const mapped = Array.from(String(input || "")).map((ch) => {
+      var _a;
+      return (_a = DIGIT_MAP[ch]) != null ? _a : ch;
+    }).join("");
+    return mapped.replace(/[\u0610-\u061A\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A").replace(/(\d)[.,](\d)/g, "$1@@DEC@@$2").replace(/[\u060C,;\u061B]/g, " | ").replace(/[^\p{L}\p{N}\s@|]/gu, " ").replace(/@@DEC@@/g, ".").replace(/\s+/g, " ").trim();
+  }
+  var NUMBERS = {
+    // آحاد
+    "\u0648\u0627\u062D\u062F": 1,
+    "\u0648\u0627\u062D\u062F\u0647": 1,
+    "\u0627\u062A\u0646\u064A\u0646": 2,
+    "\u0627\u062B\u0646\u064A\u0646": 2,
+    "\u062A\u0646\u064A\u0646": 2,
+    "\u062A\u0644\u0627\u062A\u0647": 3,
+    "\u062B\u0644\u0627\u062B\u0647": 3,
+    "\u062A\u0644\u0627\u062A": 3,
+    "\u062B\u0644\u0627\u062B": 3,
+    "\u0627\u0631\u0628\u0639\u0647": 4,
+    "\u0627\u0631\u0628\u0639": 4,
+    "\u062E\u0645\u0633\u0647": 5,
+    "\u062E\u0645\u0633": 5,
+    "\u0633\u062A\u0647": 6,
+    "\u0633\u062A": 6,
+    "\u0633\u0628\u0639\u0647": 7,
+    "\u0633\u0628\u0639": 7,
+    "\u062A\u0645\u0627\u0646\u064A\u0647": 8,
+    "\u062A\u0645\u0627\u0646\u0647": 8,
+    "\u062A\u0645\u0646\u064A\u0647": 8,
+    "\u062B\u0645\u0627\u0646\u064A\u0647": 8,
+    "\u062A\u0633\u0639\u0647": 9,
+    "\u062A\u0633\u0639": 9,
+    "\u0639\u0634\u0631\u0647": 10,
+    "\u0639\u0634\u0631": 10,
+    // عشرات مركبة
+    "\u062D\u062F\u0627\u0634\u0631": 11,
+    "\u062D\u062F\u0639\u0634\u0631": 11,
+    "\u0627\u062D\u062F\u0627\u0634\u0631": 11,
+    "\u0627\u062D\u062F\u0639\u0634\u0631": 11,
+    "\u0627\u062A\u0646\u0627\u0634\u0631": 12,
+    "\u0627\u062B\u0646\u0627\u0634\u0631": 12,
+    "\u0627\u062A\u0646\u0627\u0639\u0634\u0631": 12,
+    "\u062A\u0644\u0627\u062A\u0627\u0634\u0631": 13,
+    "\u062A\u0644\u062A\u0627\u0634\u0631": 13,
+    "\u062A\u0644\u0627\u062A\u0639\u0634\u0631": 13,
+    "\u0627\u0631\u0628\u0639\u062A\u0627\u0634\u0631": 14,
+    "\u0627\u0631\u0628\u0639\u0639\u0634\u0631": 14,
+    "\u062E\u0645\u0633\u062A\u0627\u0634\u0631": 15,
+    "\u062E\u0645\u0633\u062A\u0639\u0634\u0631": 15,
+    "\u0633\u062A\u0627\u0634\u0631": 16,
+    "\u0633\u062A\u0639\u0634\u0631": 16,
+    "\u0633\u0628\u0639\u062A\u0627\u0634\u0631": 17,
+    "\u0633\u0628\u0639\u062A\u0639\u0634\u0631": 17,
+    "\u062A\u0645\u0646\u062A\u0627\u0634\u0631": 18,
+    "\u062A\u0645\u0646\u062A\u0639\u0634\u0631": 18,
+    "\u062A\u0633\u0639\u062A\u0627\u0634\u0631": 19,
+    "\u062A\u0633\u0639\u062A\u0639\u0634\u0631": 19,
+    // عشرات
+    "\u0639\u0634\u0631\u064A\u0646": 20,
+    "\u0639\u0634\u0631\u0648\u0646": 20,
+    "\u062A\u0644\u0627\u062A\u064A\u0646": 30,
+    "\u062A\u0644\u062A\u064A\u0646": 30,
+    "\u062B\u0644\u0627\u062B\u064A\u0646": 30,
+    "\u0627\u0631\u0628\u0639\u064A\u0646": 40,
+    "\u062E\u0645\u0633\u064A\u0646": 50,
+    "\u0633\u062A\u064A\u0646": 60,
+    "\u0633\u0628\u0639\u064A\u0646": 70,
+    "\u062A\u0645\u0627\u0646\u064A\u0646": 80,
+    "\u062A\u0645\u0646\u064A\u0646": 80,
+    "\u062B\u0645\u0627\u0646\u064A\u0646": 80,
+    "\u062A\u0633\u0639\u064A\u0646": 90,
+    // مئات
+    "\u0645\u064A\u0647": 100,
+    "\u0645\u0627\u064A\u0647": 100,
+    "\u0645\u0626\u0647": 100,
+    "\u0645\u064A\u062A\u064A\u0646": 200,
+    "\u062A\u0644\u062A\u0645\u064A\u0647": 300,
+    "\u062A\u0644\u0627\u062A\u0645\u064A\u0647": 300,
+    "\u062A\u0644\u0627\u062A\u0645\u0626\u0647": 300,
+    "\u0631\u0628\u0639\u0645\u064A\u0647": 400,
+    "\u0627\u0631\u0628\u0639\u0645\u064A\u0647": 400,
+    "\u062E\u0645\u0633\u0645\u064A\u0647": 500,
+    "\u0633\u062A\u0645\u064A\u0647": 600,
+    "\u0633\u0628\u0639\u0645\u064A\u0647": 700,
+    "\u062A\u0645\u0646\u0645\u064A\u0647": 800,
+    "\u062A\u0645\u0627\u0646\u0645\u064A\u0647": 800,
+    "\u062B\u0645\u0627\u0646\u0645\u064A\u0647": 800,
+    "\u062A\u0633\u0639\u0645\u064A\u0647": 900,
+    // آلاف
+    "\u0627\u0644\u0641": 1e3,
+    "\u0627\u0644\u0641\u064A\u0646": 2e3,
+    "\u0627\u0644\u0627\u0641": 1e3
+  };
+  var CURRENCY = /* @__PURE__ */ new Set(["\u062C\u0646\u064A\u0647", "\u062C\u0646\u064A\u0647\u0627\u062A", "\u062C\u0646\u064A\u0629", "\u0631\u064A\u0627\u0644", "\u062F\u0648\u0644\u0627\u0631", "\u064A\u0648\u0631\u0648", "\u0642\u0631\u0634", "\u0642\u0631\u0648\u0634", "\u0628\u0633"]);
+  var TAKE_VERBS = /* @__PURE__ */ new Set([
+    "\u062E\u062F\u062A",
+    "\u0627\u062E\u062F\u062A",
+    "\u0627\u062E\u0630\u062A",
+    "\u0627\u0633\u062A\u0644\u0641\u062A",
+    "\u0627\u0633\u062A\u0644\u0641",
+    "\u0633\u0644\u0641\u0646\u064A",
+    "\u0633\u0644\u0641\u062A\u0646\u064A",
+    "\u0627\u0642\u062A\u0631\u0636\u062A",
+    "\u0642\u0628\u0636\u062A",
+    "\u0648\u0627\u062E\u062F",
+    "\u062E\u062F",
+    "\u0627\u062E\u062F"
+  ]);
+  var GIVE_VERBS = /* @__PURE__ */ new Set([
+    "\u062F\u0641\u0639\u062A",
+    "\u0627\u062F\u064A\u062A",
+    "\u0627\u062F\u064A\u062A\u0644\u0647",
+    "\u0627\u062F\u064A\u062A\u0647\u0627",
+    "\u062F\u064A\u062A",
+    "\u0633\u0644\u0641\u062A",
+    "\u0633\u0644\u0641\u062A\u0647",
+    "\u0633\u0644\u0645\u062A",
+    "\u062D\u0648\u0644\u062A",
+    "\u0628\u0639\u062A"
+  ]);
+  var EXPENSE_VERBS = /* @__PURE__ */ new Set(["\u0635\u0631\u0641\u062A", "\u0627\u0634\u062A\u0631\u064A\u062A", "\u0634\u0631\u064A\u062A", "\u062F\u0641\u0639\u062A", "\u0641\u0627\u062A\u0648\u0631\u0647", "\u062D\u062C\u0632\u062A", "\u062F\u0641\u0639\u062A\u0647\u0645"]);
+  var PAID_FOR_ME = /* @__PURE__ */ new Set(["\u062F\u0641\u0639\u0644\u064A", "\u062F\u0641\u0639\u062A\u0644\u064A", "\u062C\u0627\u0628\u0644\u064A", "\u0633\u062F\u062F\u0644\u064A", "\u062F\u0641\u0639\u0644\u064A\u0647\u0627", "\u062F\u0641\u0639\u0644\u064A\u0647\u0645", "\u062F\u0641\u0639\u0644\u0646\u0627", "\u062F\u0641\u0639\u062A\u0647\u0627\u0644\u064A"]);
+  var DEBT_WORDS = /* @__PURE__ */ new Set([
+    "\u0628\u0627\u0642\u064A",
+    "\u0627\u0644\u0628\u0627\u0642\u064A",
+    "\u0628\u0627\u0642\u064A\u0644\u064A",
+    "\u0628\u0627\u0642\u064A\u0644\u0647",
+    "\u0639\u0646\u062F\u0647",
+    "\u0639\u0646\u062F\u0647\u0627",
+    "\u0645\u0639\u0627\u0647",
+    "\u0645\u0639\u0647",
+    "\u0644\u064A\u0627",
+    "\u0645\u0639\u0627\u064A\u0627",
+    "\u0641\u0644\u0648\u0633\u064A",
+    "\u0639\u0644\u064A\u0627",
+    "\u0639\u0644\u064A\u0647",
+    "\u0639\u0644\u064A\u0647\u0627",
+    "\u0627\u0646\u0627"
+  ]);
+  var ALL_VERBS = /* @__PURE__ */ new Set([...TAKE_VERBS, ...GIVE_VERBS, ...EXPENSE_VERBS, ...PAID_FOR_ME]);
+  var STOP_WORDS = /* @__PURE__ */ new Set([
+    "\u0628\u0633",
+    "\u0643\u062F\u0647",
+    "\u0643\u062F\u0627",
+    "\u062E\u0644\u0627\u0635",
+    "\u062A\u0645\u0627\u0645",
+    "\u0627\u0645\u0628\u0627\u0631\u062D",
+    "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647",
+    "\u062F\u0644\u0648\u0642\u062A\u064A",
+    "\u062D\u0627\u0644\u064A\u0627",
+    "\u0634\u0643\u0631\u0627",
+    "\u0644\u0648",
+    "\u0633\u0645\u062D\u062A",
+    "\u064A\u0639\u0646\u064A",
+    "\u0627\u0647\u0648",
+    "\u0645\u0646",
+    "\u0644",
+    "\u0627\u0644\u064A",
+    "\u0641\u064A",
+    "\u0648",
+    "\u0639\u0634\u0627\u0646",
+    "\u0639\u0644\u0634\u0627\u0646",
+    "\u0627\u0644\u0644\u064A",
+    "\u0628\u062A\u0627\u0639",
+    "\u0639\u0646\u062F",
+    "\u0639\u0646\u062F\u064A",
+    "\u0645\u0646\u0647",
+    "\u0644\u0647",
+    "\u0644\u0647\u0627",
+    "\u0644\u0647\u0645",
+    "\u0644\u064A\u0627",
+    "\u0627\u0646\u0627",
+    "\u0647\u0648",
+    "\u0647\u064A",
+    "\u0643\u0627\u0646",
+    "\u0643\u0627\u0646\u062A",
+    "\u062F\u0647",
+    "\u062F\u064A",
+    "\u062F\u0644\u0648\u0642\u062A",
+    "\u0627\u0644\u0635\u0628\u062D",
+    "\u0628\u0627\u0644\u0644\u064A\u0644",
+    "\u0644\u0633\u0647",
+    "\u0628\u0639\u062F",
+    "\u0642\u0628\u0644",
+    "\u0639\u0644\u064A",
+    "\u0639\u0644\u0649"
+  ]);
+  var NAME_LIKE = /* @__PURE__ */ new Set(["\u0639\u0644\u064A", "\u062C\u0645\u064A\u0644", "\u0643\u0631\u064A\u0645"]);
+  var PRONOUN_SUFFIX = /* @__PURE__ */ new Set(["\u0645\u0627", "\u0633\u0647", "\u064A\u0647", "\u0647", "\u0647\u0627", "\u0647\u0645", "\u0647\u0646", "\u0643", "\u0643\u0645", "\u0643\u0646", "\u0646\u0627", "\u0646\u064A", "\u0648", "\u064A"]);
+  function numberWord(token) {
+    const direct = NUMBERS[token];
+    if (direct !== void 0) return direct;
+    if (token.startsWith("\u0648") && token.length > 2) return NUMBERS[token.slice(1)];
+    if (token.startsWith("\u0628") && token.length > 2) return NUMBERS[token.slice(1)];
+    return void 0;
+  }
+  function numberAt(tokens, start) {
+    let total = 0;
+    let current = 0;
+    let used = 0;
+    let lastMagnitude = 0;
+    let i = start;
+    while (i < tokens.length) {
+      const token = tokens[i];
+      const bare = token.startsWith("\u0648") && token.length > 2 ? token.slice(1) : token;
+      if (used > 0 && (bare === "\u0646\u0635" || bare === "\u0631\u0628\u0639")) {
+        const share = bare === "\u0646\u0635" ? 0.5 : 0.25;
+        current += lastMagnitude >= 100 ? lastMagnitude * share : share;
+        used += 1;
+        i += 1;
+        continue;
+      }
+      const word = numberWord(token);
+      if (word !== void 0) {
+        if (word >= 1e3) {
+          total += (current || 1) * word;
+          current = 0;
+        } else if (word >= 100) {
+          current = (current || 1) * word;
+        } else {
+          current += word;
+        }
+        lastMagnitude = word;
+        used += 1;
+        i += 1;
+        continue;
+      }
+      if (/^\d+(?:\.\d+)?$/.test(token)) {
+        current += Number(token);
+        lastMagnitude = Number(token);
+        used += 1;
+        i += 1;
+        continue;
+      }
+      break;
+    }
+    if (!used) return null;
+    const value = total + current;
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return { value, start, end: i - 1 };
+  }
+  function firstNumber(tokens) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      const found = numberAt(tokens, i);
+      if (found) return found;
+    }
+    return null;
+  }
+  function nameAfter(tokens, from, consumed) {
+    const parts = [];
+    const taken = [];
+    for (let i = from; i < tokens.length && parts.length < 2; i += 1) {
+      const token = tokens[i];
+      if (consumed.has(i)) break;
+      const allowed = parts.length === 0 && NAME_LIKE.has(token);
+      if (!allowed && (STOP_WORDS.has(token) || CURRENCY.has(token) || numberWord(token) !== void 0 || /^\d/.test(token))) break;
+      if (token.length < 2) break;
+      parts.push(token);
+      taken.push(i);
+    }
+    return { name: parts.join(" "), taken };
+  }
+  function findPerson(tokens, consumed) {
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (consumed.has(i)) continue;
+      const token = tokens[i];
+      if (token === "\u0645\u0646" || token === "\u0644" || token === "\u0627\u0644\u064A") {
+        const found = nameAfter(tokens, i + 1, consumed);
+        if (found.name) return { ...found, taken: [...found.taken, i] };
+        continue;
+      }
+      if (token.length >= 4 && token.startsWith("\u0644") && !STOP_WORDS.has(token)) {
+        const rest = token.slice(1);
+        if (PRONOUN_SUFFIX.has(rest) || rest.length < 3) continue;
+        const extra = nameAfter(tokens, i + 1, consumed);
+        return { name: [rest, extra.name].filter(Boolean).join(" "), taken: [i, ...extra.taken] };
+      }
+    }
+    return null;
+  }
+  function leadingName(tokens, consumed) {
+    const parts = [];
+    const taken = [];
+    for (let i = 0; i < tokens.length && parts.length < 2; i += 1) {
+      const token = tokens[i];
+      if (consumed.has(i)) break;
+      if (ALL_VERBS.has(token) || STOP_WORDS.has(token) || DEBT_WORDS.has(token)) break;
+      if (numberWord(token) !== void 0 || /^\d/.test(token)) break;
+      if (token.length < 2) break;
+      parts.push(token);
+      taken.push(i);
+    }
+    if (!parts.length) return null;
+    const next = tokens[taken[taken.length - 1] + 1] || "";
+    const nextIsVerb = ALL_VERBS.has(next) || next.startsWith("\u0628\u0627\u0642\u064A") || DEBT_WORDS.has(next) || ["\u062F\u0641\u0639", "\u0633\u062F\u062F", "\u062C\u0627\u0628", "\u062E\u062F", "\u0627\u062E\u062F"].includes(next);
+    if (!nextIsVerb) return null;
+    return { name: parts.join(" "), taken };
+  }
+  function directionFrom(tokens) {
+    const used = [];
+    let dir = null;
+    const at = (index) => tokens[index] || "";
+    const holds = ["\u0639\u0646\u062F\u0647", "\u0639\u0646\u062F\u0647\u0627", "\u0645\u0639\u0627\u0647", "\u0645\u0639\u0647"];
+    for (let i = 0; i < tokens.length; i += 1) {
+      const token = tokens[i];
+      if (token.startsWith("\u0628\u0627\u0642\u064A") || token === "\u0627\u0644\u0628\u0627\u0642\u064A") {
+        used.push(i);
+        const base = token === "\u0627\u0644\u0628\u0627\u0642\u064A" ? "\u0627\u0644\u0628\u0627\u0642\u064A" : "\u0628\u0627\u0642\u064A";
+        let rest = token.slice(base.length);
+        if (!rest && ["\u0644\u064A\u0627", "\u0644\u064A", "\u0639\u0644\u064A\u0627", "\u0639\u0644\u064A\u0647", "\u0639\u0644\u064A\u0647\u0627", "\u0639\u0646\u062F\u0647", "\u0639\u0646\u062F\u0647\u0627", "\u0644\u0647", "\u0644\u0647\u0627", "\u0645\u0639\u0627\u0647", "\u0645\u0639\u0647"].includes(at(i + 1))) {
+          rest = at(i + 1);
+          used.push(i + 1);
+        }
+        const last = used[used.length - 1];
+        if (rest === "\u0644\u064A" || rest === "\u0644\u064A\u0627") {
+          if (holds.includes(at(last + 1))) used.push(last + 1);
+          dir = "owes_me";
+          continue;
+        }
+        if (rest === "\u0639\u0646\u062F\u0647" || rest === "\u0639\u0646\u062F\u0647\u0627" || rest === "\u0639\u0644\u064A\u0647" || rest === "\u0639\u0644\u064A\u0647\u0627" || rest === "\u0645\u0639\u0627\u0647" || rest === "\u0645\u0639\u0647") {
+          dir = "owes_me";
+          continue;
+        }
+        if (rest === "\u0639\u0644\u064A\u0627" || rest === "\u0639\u0644\u064A") {
+          dir = "i_owe";
+          continue;
+        }
+        if (rest === "\u0644\u0647" || rest === "\u0644\u0647\u0627" || rest === "\u0644\u0647\u0645") {
+          dir = "i_owe";
+          continue;
+        }
+        dir = dir || "owes_me";
+        continue;
+      }
+      if (holds.includes(token)) {
+        const prev = at(i - 1);
+        if (prev === "\u0644\u064A\u0627" || prev === "\u0645\u0639\u0627\u064A\u0627" || prev === "\u0641\u0644\u0648\u0633\u064A" || prev.startsWith("\u0628\u0627\u0642\u064A")) {
+          used.push(i);
+          dir = dir || "owes_me";
+        } else if (at(i + 1) === "\u0644\u064A\u0627") {
+          used.push(i, i + 1);
+          dir = dir || "owes_me";
+        }
+        continue;
+      }
+      if (token === "\u0644\u064A\u0627" || token === "\u0645\u0639\u0627\u064A\u0627" || token === "\u0641\u0644\u0648\u0633\u064A") {
+        used.push(i);
+        dir = dir || "owes_me";
+        continue;
+      }
+      if (token === "\u0639\u0644\u064A\u0627" && (at(i + 1) === "\u0644\u0647" || at(i + 1) === "\u0644\u0647\u0627" || at(i + 1) === "\u0644\u0647\u0645")) {
+        used.push(i);
+        dir = dir || "i_owe";
+        continue;
+      }
+      if (token === "\u0639\u0644\u064A\u0627") {
+        used.push(i);
+        dir = dir || "i_owe";
+        continue;
+      }
+      if (token === "\u0639\u0644\u064A\u0647" || token === "\u0639\u0644\u064A\u0647\u0627") {
+        used.push(i);
+        dir = dir || "owes_me";
+        continue;
+      }
+      if (token === "\u0627\u0646\u0627" && at(i + 1) === "\u0639\u0644\u064A\u0647") {
+        used.push(i);
+        dir = dir || "i_owe";
+        continue;
+      }
+      if (PAID_FOR_ME.has(token)) {
+        used.push(i);
+        dir = "i_owe";
+        continue;
+      }
+      if ((token === "\u062F\u0641\u0639" || token === "\u0633\u062F\u062F" || token === "\u062C\u0627\u0628") && at(i + 1) === "\u0639\u0646\u064A") {
+        used.push(i, i + 1);
+        dir = "i_owe";
+        continue;
+      }
+    }
+    return { dir, used };
+  }
+  function splitClauses(tokens) {
+    const clauses = [];
+    let current = [];
+    for (const token of tokens) {
+      if (token === "|") {
+        if (current.length) {
+          clauses.push(current);
+          current = [];
+        }
+        continue;
+      }
+      let head = token;
+      let starts = false;
+      if (token === "\u0648") {
+        starts = true;
+        head = "";
+      } else if (token.length > 2 && token.startsWith("\u0648")) {
+        const rest = token.slice(1);
+        if (ALL_VERBS.has(rest) || rest.startsWith("\u0628\u0627\u0642\u064A") || DEBT_WORDS.has(rest)) {
+          starts = true;
+          head = rest;
+        }
+      } else if (current.length && token.startsWith("\u0628\u0627\u0642\u064A")) {
+        starts = true;
+      }
+      if (starts && current.length) {
+        clauses.push(current);
+        current = [];
+      }
+      if (head) current.push(head);
+    }
+    if (current.length) clauses.push(current);
+    return clauses.length ? clauses : [tokens];
+  }
+  function parseClause(tokens, knownNames, inheritedPerson) {
+    if (!tokens.length) return null;
+    const consumed = /* @__PURE__ */ new Set();
+    let hasTake = false;
+    let hasGive = false;
+    let hasExpense = false;
+    let hasDebt = false;
+    tokens.forEach((token, index) => {
+      if (TAKE_VERBS.has(token)) {
+        hasTake = true;
+        consumed.add(index);
+      } else if (GIVE_VERBS.has(token)) {
+        hasGive = true;
+        consumed.add(index);
+      } else if (EXPENSE_VERBS.has(token)) {
+        hasExpense = true;
+        consumed.add(index);
+      }
+      if (PAID_FOR_ME.has(token)) {
+        hasDebt = true;
+        consumed.add(index);
+      }
+    });
+    const direction = directionFrom(tokens);
+    direction.used.forEach((index) => consumed.add(index));
+    if (direction.dir) hasDebt = true;
+    const amount = firstNumber(tokens);
+    if (amount) {
+      for (let i = amount.start; i <= amount.end; i += 1) consumed.add(i);
+    }
+    let personName = "";
+    const person = findPerson(tokens, consumed);
+    if (person) {
+      personName = person.name;
+      person.taken.forEach((index) => consumed.add(index));
+    }
+    if (!personName) {
+      const lead = leadingName(tokens, consumed);
+      if (lead) {
+        personName = lead.name;
+        lead.taken.forEach((index) => consumed.add(index));
+      }
+    }
+    let leftovers = tokens.filter((token, index) => !consumed.has(index) && !STOP_WORDS.has(token) && !CURRENCY.has(token) && !/^\d/.test(token));
+    if (!personName && knownNames.length) {
+      const byName = new Map(knownNames.map((name) => [normalize(name), name]));
+      const hit = leftovers.find((token) => byName.has(token));
+      if (hit) {
+        personName = byName.get(hit) || hit;
+        if (!hasTake && !direction.dir) hasDebt = true;
+        leftovers = leftovers.filter((token) => token !== hit);
+      }
+    }
+    if (!personName && inheritedPerson && (hasDebt || direction.dir)) personName = inheritedPerson;
+    let kind;
+    if (direction.dir === "owes_me") kind = "give";
+    else if (direction.dir === "i_owe") kind = "take";
+    else if (hasTake) kind = "take";
+    else if (personName && (hasGive || hasExpense || hasDebt)) kind = "give";
+    else if (hasGive || hasExpense) kind = "expense";
+    else if (personName) kind = "give";
+    else kind = "expense";
+    const note = leftovers.join(" ").trim();
+    const keep = amount !== null || hasDebt || Boolean(personName);
+    if (!keep) return null;
+    return {
+      kind,
+      amount: amount ? amount.value : null,
+      personName,
+      note,
+      phrase: tokens.join(" ")
+    };
+  }
+  function parseSentence(text, knownNames = []) {
+    const heard = String(text || "").trim();
+    const normalized = normalize(heard);
+    const tokens = normalized ? normalized.split(" ") : [];
+    if (!tokens.length) return { ok: false, facts: [], heard };
+    const facts = [];
+    let lastPerson = "";
+    for (const clause of splitClauses(tokens)) {
+      const draft = parseClause(clause, knownNames, lastPerson);
+      if (!draft) continue;
+      if (draft.personName) lastPerson = draft.personName;
+      facts.push(draft);
+    }
+    if (!facts.length) return { ok: false, facts, heard };
+    return { ok: true, facts, heard };
+  }
+  return __toCommonJS(ledger_exports);
+})();
+</script>
+<script>/* دفتر الديون — نسخة الصفحة الواحدة. كل البيانات على الموبايل نفسه. */
+(function () {
+    'use strict';
+
+    var KEY = 'vl.ledger.v1';
+    var HINT_KEY = 'vl.hint.v1';
+    var storageOk = true;
+
+    function loadLedger() {
+        try {
+            var raw = localStorage.getItem(KEY);
+            if (!raw) return { v: 1, p: [], e: [] };
+            var parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.p) || !Array.isArray(parsed.e)) return { v: 1, p: [], e: [] };
+            return parsed;
+        } catch (error) {
+            storageOk = false;
+            return { v: 1, p: [], e: [] };
+        }
+    }
+
+    var ledger = loadLedger();
+    var facts = null;
+    var editing = -1;
+
+    var el = {};
+    ['mic', 'micWrap', 'levels', 'hint', 'status', 'errCode', 'result', 'resultHead', 'sentences', 'save', 'cancel',
+        'editor', 'kinds', 'amount', 'person', 'personField', 'done', 'typeToggle', 'typebox', 'typed', 'parse',
+        'balances', 'back', 'owed', 'owedToMe', 'people', 'chipOwed', 'chipMine', 'chipOwedVal', 'chipMineVal',
+        'openInChrome', 'pageUrl', 'copyUrl', 'recPanel', 'recAudio', 'recDownload'].forEach(function (id) {
+        el[id] = document.getElementById(id);
+    });
+
+    function persist() {
+        if (!storageOk) return;
+        try {
+            localStorage.setItem(KEY, JSON.stringify(ledger));
+        } catch (error) {
+            storageOk = false;
+        }
+    }
+
+    function money(value) {
+        var rounded = Math.round(value * 100) / 100;
+        return Number.isInteger(rounded)
+            ? rounded.toLocaleString('en-US')
+            : rounded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function amountOf(text) {
+        var clean = String(text || '').replace(/[^\d.,]/g, '').replace(',', '.');
+        var value = Number(clean);
+        return isFinite(value) && value > 0 ? value : 0;
+    }
+
+    function setStatus(text, tone) {
+        el.status.textContent = text || '';
+        el.status.className = 'status' + (tone ? ' ' + tone : '');
+    }
+
+    function renderTotals() {
+        var sums = VL.totals(VL.readEntries(ledger));
+        el.owed.textContent = money(sums.owed);
+        el.owedToMe.textContent = money(sums.owedToMe);
+        el.chipOwedVal.textContent = money(sums.owed);
+        el.chipMineVal.textContent = money(sums.owedToMe);
+
+        el.people.innerHTML = '';
+        var any = false;
+        ledger.p.forEach(function (name, index) {
+            var net = sums.byPerson.get(index) || 0;
+            if (!net) return;
+            any = true;
+            var li = document.createElement('li');
+            li.className = 'person';
+            var left = document.createElement('div');
+            var who = document.createElement('div');
+            who.className = 'name';
+            who.textContent = name;
+            var dir = document.createElement('div');
+            dir.className = 'dir';
+            dir.textContent = net > 0 ? 'عليك له' : 'ليك عنده';
+            left.appendChild(who);
+            left.appendChild(dir);
+            var val = document.createElement('div');
+            val.className = 'val' + (net < 0 ? ' mine' : '');
+            val.textContent = money(Math.abs(net)) + ' جنيه';
+            li.appendChild(left);
+            li.appendChild(val);
+            el.people.appendChild(li);
+        });
+        if (!any) {
+            var empty = document.createElement('li');
+            empty.className = 'empty';
+            empty.textContent = 'مفيش ديون مسجّلة لحد دلوقتي.';
+            el.people.appendChild(empty);
+        }
+    }
+
+    function sentenceText(item) {
+        var who = item.person.trim();
+        var amount = amountOf(item.amount);
+        var cash = amount ? money(amount) + ' جنيه' : 'من غير مبلغ';
+        if (item.kind === 'expense') {
+            return { head: 'مصروف', tail: (item.note ? item.note + ' · ' : '') + cash };
+        }
+        var verb = item.kind === 'give' ? 'أديت لـ' : 'خدت من';
+        return { head: verb, tail: (who || 'شخص') + ' · ' + cash };
+    }
+
+    function renderResult() {
+        el.sentences.innerHTML = '';
+        if (!facts) {
+            el.result.hidden = true;
+            el.editor.hidden = true;
+            return;
+        }
+        el.resultHead.textContent = facts.length > 1 ? 'فهمت ' + facts.length + ' حاجات' : 'فهمت';
+        facts.forEach(function (item, index) {
+            var li = document.createElement('li');
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'sentence';
+            var text = sentenceText(item);
+            var wrap = document.createElement('span');
+            wrap.className = 'txt';
+            var head = document.createElement('span');
+            head.className = 'who';
+            head.textContent = text.head + ' ';
+            var tail = document.createElement('span');
+            tail.className = 'amt';
+            tail.textContent = text.tail;
+            wrap.appendChild(head);
+            wrap.appendChild(tail);
+            button.appendChild(wrap);
+            button.onclick = function () { openEditor(index); };
+            if (facts.length > 1) {
+                var drop = document.createElement('span');
+                drop.className = 'drop';
+                drop.textContent = '✕';
+                drop.onclick = function (event) {
+                    event.stopPropagation();
+                    facts.splice(index, 1);
+                    if (!facts.length) {
+                        facts = null;
+                        renderResult();
+                    } else {
+                        renderResult();
+                    }
+                };
+                button.appendChild(drop);
+            }
+            li.appendChild(button);
+            el.sentences.appendChild(li);
+        });
+        el.result.hidden = false;
+        el.editor.hidden = editing < 0;
+        if (editing >= 0 && facts[editing]) {
+            var item = facts[editing];
+            el.amount.value = item.amount || '';
+            el.person.value = item.person || '';
+            el.personField.hidden = item.kind === 'expense';
+            Array.prototype.forEach.call(el.kinds.querySelectorAll('button'), function (button) {
+                button.className = button.getAttribute('data-kind') === item.kind ? 'on' : '';
+            });
+        }
+    }
+
+    function openEditor(index) {
+        editing = index;
+        renderResult();
+    }
+
+    function showResult(list) {
+        facts = list;
+        editing = -1;
+        renderResult();
+    }
+
+    function hideResult() {
+        facts = null;
+        editing = -1;
+        renderResult();
+        setStatus('');
+    }
+
+    function understand(text) {
+        var clean = String(text || '').trim();
+        if (!clean) return;
+        var result = VL.parseSentence(clean, ledger.p);
+        if (!result.ok) {
+            hideResult();
+            el.typed.value = clean;
+            el.typebox.hidden = false;
+            setStatus('مش لاقي رقم في الجملة. جرّب: «دفعت خمسين لأحمد».', 'error');
+            return;
+        }
+        setStatus('');
+        showResult(result.facts.map(function (draft) {
+            return {
+                kind: draft.kind,
+                amount: draft.amount ? String(draft.amount) : '',
+                person: draft.personName || '',
+                note: draft.note || '',
+            };
+        }));
+    }
+
+    /* ---------- المايك ---------- */
+
+    var micStream = null;
+    var audioCtx = null;
+    var analyser = null;
+    var rafId = 0;
+    var soundTimer = 0;
+    var listening = false;
+    var recordingNote = false;
+    var recognition = null;
+    var safetyTimer = 0;
+    var heardText = '';
+    var lastError = '';
+    var attempt = 0;
+    var mediaRecorder = null;
+    var chunks = [];
+    var recordingUrl = '';
+    var idleTimer = 0;
+
+    function micBlockedHere() {
+        if (window.self !== window.top) return true;
+        var policy = document.permissionsPolicy || document.featurePolicy;
+        if (policy && typeof policy.allowsFeature === 'function' && !policy.allowsFeature('microphone')) return true;
+        return false;
+    }
+
+    function showChromePath() {
+        el.openInChrome.hidden = false;
+        el.pageUrl.textContent = location.href;
+        el.micWrap.classList.add('blocked');
+        el.mic.setAttribute('aria-disabled', 'true');
+        el.hint.hidden = true;
+    }
+
+    function setErr(code) {
+        el.errCode.textContent = code || '';
+        el.errCode.hidden = !code;
+    }
+
+    function setListening(on) {
+        listening = on;
+        var cls = 'mic-wrap';
+        if (on) cls += ' listening';
+        if (recordingNote) cls += ' recording';
+        if (el.micWrap.classList.contains('blocked')) cls += ' blocked';
+        el.micWrap.className = cls;
+        if (!on) stopBars();
+    }
+
+    /* الشرائط بتتحرك من أحداث التعرف نفسه (onsoundstart/onspeechstart)، مش من مايك تاني */
+    function startBars() {
+        if (soundTimer) return;
+        var bars = el.levels.querySelectorAll('span');
+        soundTimer = setInterval(function () {
+            for (var i = 0; i < bars.length; i += 1) {
+                var level = 0.25 + Math.random() * 0.7;
+                bars[i].style.transform = 'scaleY(' + level.toFixed(2) + ')';
+            }
+        }, 110);
+    }
+
+    function stopBars() {
+        if (soundTimer) clearInterval(soundTimer);
+        soundTimer = 0;
+        var bars = el.levels.querySelectorAll('span');
+        for (var i = 0; i < bars.length; i += 1) bars[i].style.transform = 'scaleY(0.12)';
+    }
+
+    function stopMeter() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        if (audioCtx) {
+            try { audioCtx.close(); } catch (error) { /* ignore */ }
+            audioCtx = null;
+        }
+        analyser = null;
+    }
+
+    /* مستوى حقيقي — بيتستخدم في تسجيل الصوت لوحده بس، مش أثناء التعرف */
+    function startMeter() {
+        if (!micStream) return;
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) { startBars(); return; }
+        try {
+            audioCtx = new Ctx();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 512;
+            audioCtx.createMediaStreamSource(micStream).connect(analyser);
+        } catch (error) {
+            startBars();
+            return;
+        }
+        var data = new Uint8Array(analyser.frequencyBinCount);
+        var bars = el.levels.querySelectorAll('span');
+        function tick() {
+            analyser.getByteTimeDomainData(data);
+            var sum = 0;
+            for (var i = 0; i < data.length; i += 1) {
+                var v = (data[i] - 128) / 128;
+                sum += v * v;
+            }
+            var level = Math.min(1, Math.sqrt(sum / data.length) * 7);
+            for (var b = 0; b < bars.length; b += 1) {
+                var jitter = 0.55 + 0.45 * Math.abs(Math.sin((Date.now() / 140) + b));
+                bars[b].style.transform = 'scaleY(' + Math.max(0.12, level * jitter * 1.2) + ')';
+            }
+            rafId = requestAnimationFrame(tick);
+        }
+        tick();
+    }
+
+    function askMic() {
+        if (micStream && micStream.active) return Promise.resolve(true);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
+        return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            micStream = stream;
+            return true;
+        }).catch(function () { return false; });
+    }
+
+    function releaseMic() {
+        if (micStream) {
+            micStream.getTracks().forEach(function (track) { track.stop(); });
+            micStream = null;
+        }
+        stopMeter();
+    }
+
+    function startRecorder() {
+        if (!micStream || !window.MediaRecorder || mediaRecorder) return;
+        try {
+            chunks = [];
+            mediaRecorder = new MediaRecorder(micStream);
+            mediaRecorder.ondataavailable = function (event) {
+                if (event.data && event.data.size) chunks.push(event.data);
+            };
+            mediaRecorder.onstop = function () {
+                if (chunks.length) {
+                    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+                    var blob = new Blob(chunks, { type: chunks[0].type || 'audio/webm' });
+                    recordingUrl = URL.createObjectURL(blob);
+                    showRecording();
+                }
+                chunks = [];
+            };
+            mediaRecorder.start();
+        } catch (error) {
+            mediaRecorder = null;
+        }
+    }
+
+    function stopRecorder() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            try { mediaRecorder.stop(); } catch (error) { /* ignore */ }
+        }
+        mediaRecorder = null;
+    }
+
+    function showRecording() {
+        el.recPanel.hidden = false;
+        el.recAudio.src = recordingUrl;
+        el.recDownload.href = recordingUrl;
+        el.recDownload.setAttribute('download', 'تسجيل-' + Date.now() + '.webm');
+        el.typebox.hidden = false;
+    }
+
+    function stopAll() {
+        if (recognition) {
+            try { recognition.abort(); } catch (error) { /* ignore */ }
+        }
+        if (safetyTimer) {
+            clearTimeout(safetyTimer);
+            safetyTimer = 0;
+        }
+        recordingNote = false;
+        setListening(false);
+        stopMeter();
+        stopRecorder();
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(releaseMic, 45000);
+    }
+
+    function failure(code) {
+        setErr(code);
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+            setStatus('المتصفح رافض المايك.', 'error');
+            showChromePath();
+            return;
+        }
+        if (code === 'no-speech' || code === 'aborted') {
+            setStatus('مسِعتش حاجة. قرّب الموبايل من بقك وجرّب تاني.', 'error');
+        } else if (code === 'network') {
+            setStatus('التعرف محتاج نت ومش واصل. جرّب تاني، أو اكتبها تحت.', 'error');
+        } else if (code === 'audio-capture') {
+            setStatus('مفيش مايك متاح. اكتبها تحت.', 'error');
+        } else {
+            setStatus('التعرف مارجعش كلام. جرّب تاني أو اكتبها تحت.', 'error');
+        }
+        el.typebox.hidden = false;
+        el.noteBtn.hidden = false;
+    }
+
+    function listenOnce(Speech) {
+        var rec;
+        try {
+            rec = new Speech();
+        } catch (error) {
+            failure('start-failed');
+            return;
+        }
+        rec.lang = 'ar-EG';
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        heardText = '';
+        lastError = '';
+        rec.onstart = function () {
+            setErr(attempt ? 'no-speech · محاولة ' + (attempt + 1) : '');
+            setStatus('بسمعك…');
+        };
+        rec.onsoundstart = startBars;
+        rec.onsoundend = stopBars;
+        rec.onspeechstart = startBars;
+        rec.onspeechend = stopBars;
+        rec.onresult = function (event) {
+            var text = '';
+            for (var i = event.resultIndex; i < event.results.length; i += 1) {
+                text += event.results[i][0].transcript;
+                if (event.results[i].isFinal) heardText = text;
+            }
+            if (text && !heardText) setStatus(text.trim());
+        };
+        rec.onerror = function (event) {
+            lastError = (event && event.error) ? event.error : 'unknown';
+        };
+        rec.onend = function () {
+            var code = lastError;
+            stopBars();
+            if (heardText) {
+                stopAll();
+                setErr('');
+                setStatus('');
+                understand(heardText);
+                return;
+            }
+            if (code === 'no-speech' && attempt < 1) {
+                attempt += 1;
+                try {
+                    rec.start();
+                    setStatus('بسمعك… جرّب تقرب شوية.');
+                    return;
+                } catch (error) {
+                    /* fall through */
+                }
+            }
+            stopAll();
+            failure(code || 'no-speech');
+        };
+        recognition = rec;
+        try {
+            rec.start();
+        } catch (error) {
+            stopAll();
+            failure('start-failed');
+            return;
+        }
+        setListening(true);
+        safetyTimer = setTimeout(function () {
+            if (listening) {
+                try { recognition.stop(); } catch (error) { /* ignore */ }
+            }
+        }, 15000);
+    }
+
+    function startVoiceNote() {
+        askMic().then(function (ok) {
+            if (!ok) {
+                setErr('audio-capture');
+                setStatus('لازم تسمح بالمايك من إعدادات المتصفح.', 'error');
+                return;
+            }
+            recordingNote = true;
+            setListening(true);
+            startMeter();
+            startRecorder();
+            setStatus('بسجل صوتك… دوس على الزرار لما تخلص.');
+        });
+    }
+
+    function onMicTap() {
+        if (micBlockedHere()) {
+            showChromePath();
+            setStatus('الصفحة دي مش بتسمح بالمايك.', 'error');
+            return;
+        }
+        if (recordingNote) {
+            stopAll();
+            setStatus('');
+            return;
+        }
+        if (listening) {
+            stopAll();
+            return;
+        }
+        var Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+        setErr('');
+        setStatus('');
+        el.recPanel.hidden = true;
+        hideResult();
+        attempt = 0;
+        if (!Speech) {
+            setErr('no-speech-recognition');
+            startVoiceNote();
+            return;
+        }
+        listenOnce(Speech);
+    }
+
+    /* ---------- الحفظ ---------- */
+
+    function readyFacts() {
+        if (!facts) return [];
+        return facts.filter(function (item) {
+            return amountOf(item.amount) > 0 && (item.kind === 'expense' || item.person.trim());
+        });
+    }
+
+    function saveAll() {
+        var ready = readyFacts();
+        if (!ready.length) {
+            setStatus('اكتب المبلغ، واسم الشخص لو الحركة دين.', 'error');
+            if (facts && facts.length) openEditor(0);
+            return;
+        }
+        ready.forEach(function (item) {
+            var amount = amountOf(item.amount);
+            var name = item.person.trim();
+            var person = -1;
+            if (item.kind !== 'expense') {
+                var ensured = VL.ensurePerson(ledger, name);
+                ledger = ensured.stored;
+                person = ensured.index;
+            }
+            ledger = VL.appendEntry(ledger, {
+                ts: Date.now(),
+                kind: item.kind,
+                amount: amount,
+                person: person,
+                note: item.kind === 'expense' ? item.note.trim() : '',
+            });
+        });
+        persist();
+        renderTotals();
+        hideResult();
+        try { localStorage.setItem(HINT_KEY, '1'); } catch (error) { /* ignore */ }
+        el.hint.hidden = true;
+        setStatus(ready.length === 1 ? 'اتسجّلت' : 'اتسجّلت ' + ready.length + ' حركات', 'ok');
+        setTimeout(function () {
+            if (!listening && !facts) setStatus('');
+        }, 2600);
+    }
+
+    /* ---------- ربط الأحداث ---------- */
+
+    el.mic.onclick = onMicTap;
+    if (el.noteBtn) el.noteBtn.onclick = function () { el.noteBtn.hidden = true; startVoiceNote(); };
+
+    el.kinds.onclick = function (event) {
+        var button = event.target.closest ? event.target.closest('button') : null;
+        if (!button || !facts || editing < 0) return;
+        facts[editing].kind = button.getAttribute('data-kind');
+        renderResult();
+    };
+    el.amount.oninput = function () {
+        if (facts && editing >= 0) facts[editing].amount = el.amount.value;
+    };
+    el.person.oninput = function () {
+        if (facts && editing >= 0) facts[editing].person = el.person.value;
+    };
+    el.done.onclick = function () {
+        editing = -1;
+        renderResult();
+    };
+    el.save.onclick = saveAll;
+    el.cancel.onclick = hideResult;
+
+    el.typeToggle.onclick = function () {
+        el.typebox.hidden = !el.typebox.hidden;
+        if (!el.typebox.hidden) el.typed.focus();
+    };
+    el.parse.onclick = function () { understand(el.typed.value); };
+    el.typed.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') understand(el.typed.value);
+    });
+
+    function openBalances() {
+        renderTotals();
+        el.balances.hidden = false;
+    }
+    el.chipOwed.onclick = openBalances;
+    el.chipMine.onclick = openBalances;
+    el.back.onclick = function () { el.balances.hidden = true; };
+
+    el.copyUrl.onclick = function () {
+        var text = el.pageUrl.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                el.copyUrl.textContent = 'اتنسخ';
+            }, function () {
+                el.copyUrl.textContent = 'حدد اللينك وانسخه';
+            });
+        } else {
+            el.copyUrl.textContent = 'حدد اللينك وانسخه';
+        }
+    };
+
+    if (micBlockedHere()) showChromePath();
+    try {
+        if (localStorage.getItem(HINT_KEY)) el.hint.hidden = true;
+    } catch (error) { /* ignore */ }
+
+    renderTotals();
+})();
+</script>
+</body>
+</html>
